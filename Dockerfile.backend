@@ -1,0 +1,23 @@
+# =====================================================================
+# SmartVision AI Backend Server — FastAPI + OpenCV Dockerfile
+# =====================================================================
+
+FROM python:3.11-slim
+
+WORKDIR /app
+
+# Install System Dependencies for OpenCV
+RUN apt-get update && apt-get install -y \
+    libgl1-mesa-glx \
+    libglib2.0-0 \
+    build-essential \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY requirements.txt ./
+RUN pip install --no-cache-dir -r requirements.txt || pip install --no-cache-dir fastapi uvicorn opencv-python-headless numpy pydantic
+
+COPY server.py ./
+
+EXPOSE 8000
+
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
